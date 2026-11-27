@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marwan Setyadi — Full-Stack Developer & Informatics Engineer</title>
+    <meta name="description"
+        content="Portofolio Marwan Setyadi — Mahasiswa Teknik Informatika, Full-Stack Laravel Developer, Python & Infrastruktur Jaringan.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="min-h-screen selection:bg-sky-500/30 selection:text-sky-200 is-locked">
+
+    <!-- ==========================================
+         0. BIOMETRIC GATEWAY / LOCKSCREEN INTRO
+    =========================================== -->
+    <div id="intro-screen" class="intro-overlay">
+        <canvas id="matrix-canvas" class="matrix-canvas"></canvas>
+        <div class="intro-grid-bg"></div>
+        <div class="intro-vignette"></div>
+
+        <!-- HUD Top Bar -->
+        <div
+            class="absolute top-5 left-6 right-6 z-10 flex items-center justify-between text-[11px] font-mono text-zinc-500">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+                <span>SYS.NODE // BANDUNG_ID</span>
+            </div>
+            <div id="intro-clock">--:--:-- WIB</div>
+        </div>
+
+        <!-- Main Gateway Container -->
+        <div class="gateway-container relative z-10 flex flex-col items-center text-center max-w-lg px-6">
+            <div
+                class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/10 border border-sky-400/25 text-[11px] font-mono text-sky-400 mb-6 tracking-wider">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                <span id="gate-badge">SECURITY CLEARANCE REQUIRED</span>
+            </div>
+
+            <h1 id="gate-title" data-value="MARWAN SETYADI"
+                class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-2">
+                MARWAN SETYADI
+            </h1>
+            <p class="text-xs sm:text-sm font-mono text-zinc-400 mb-8">
+                Full-Stack Web Developer • Informatics Engineering Portfolio
+            </p>
+
+            <!-- Interactive Biometric Hold-to-Unlock Reactor -->
+            <div class="reactor-wrapper relative flex items-center justify-center mb-6">
+                <div class="hud-ring hud-ring-outer"></div>
+                <div class="hud-ring hud-ring-inner"></div>
+
+                <svg class="w-40 h-40 -rotate-90 transform" viewBox="0 0 140 140">
+                    <circle cx="70" cy="70" r="60" stroke="rgba(255,255,255,0.07)" stroke-width="4"
+                        fill="transparent" />
+                    <circle id="unlock-ring" cx="70" cy="70" r="60" stroke="url(#reactorGrad)" stroke-width="4.5"
+                        stroke-linecap="round" fill="transparent" stroke-dasharray="377" stroke-dashoffset="377" />
+                    <defs>
+                        <linearGradient id="reactorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#38bdf8" />
+                            <stop offset="50%" stop-color="#22d3ee" />
+                            <stop offset="100%" stop-color="#10b981" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+
+                <button id="biometric-btn" type="button" aria-label="Hold or Click to Unlock"
+                    class="reactor-core group absolute w-28 h-28 rounded-full flex flex-col items-center justify-center select-none cursor-pointer">
+                    <svg class="w-9 h-9 text-sky-400 group-hover:text-white transition-colors duration-300 mb-1"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+                    </svg>
+                    <span id="unlock-pct"
+                        class="text-[11px] font-mono font-bold text-zinc-300 tracking-widest">HOLD</span>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <p id="gate-instruction" class="text-xs font-mono text-sky-400/90 animate-pulse">
+                    Tahan tombol fingerprint di atas untuk memindai & masuk
+                </p>
+                <div class="flex items-center justify-center gap-3 pt-1">
+                    <button id="quick-enter-btn"
+                        class="text-[11px] font-mono text-zinc-500 hover:text-zinc-300 underline underline-offset-4 cursor-pointer transition">
+                        Quick Access [Enter ↵]
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="unlock-flash" class="unlock-flash"></div>
+    </div>
+
+    <!-- Scroll Progress Bar -->
+    <div class="fixed top-0 left-0 right-0 h-[2px] z-50 bg-transparent">
+        <div id="scroll-progress"
+            class="h-full w-0 bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 shadow-[0_0_12px_rgba(56,189,248,0.8)]">
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-notif" class="toast-notif font-mono text-xs">
+        <span class="text-emerald-400">✔</span>
+        <span id="toast-text">Copied to clipboard!</span>
+    </div>
+
+    <!-- Interactive Constellation Particle Background -->
+    <canvas id="particle-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Dual Cursor -->
+    <div id="cursor-aura" class="cursor-aura hidden md:block"></div>
+    <div id="cursor-dot" class="cursor-dot hidden md:block"></div>
+
+    <!-- Ambient Lights -->
+    <div class="ambient-glow bg-sky-500 top-[-120px] left-[-100px]"></div>
+    <div class="ambient-glow bg-emerald-500 bottom-[-150px] right-[-100px]" style="animation-delay: -5s;"></div>
+
+    <!-- ==========================================
+         MAIN PORTFOLIO CONTENT
+    =========================================== -->
+    <main id="portfolio-main"
+        class="relative z-10 max-w-5xl mx-auto py-10 px-4 sm:px-6 lg:px-8 space-y-4 portfolio-hidden">
+
+        <!-- Top Status Bar -->
+        <header class="reveal-item flex flex-wrap items-center justify-between gap-4 pb-2 px-1" style="--delay: 60ms;">
+            <div class="flex items-center gap-2.5 text-sm text-zinc-400 font-mono">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <span>Available for Internships & Projects</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-mono text-zinc-400">
+                <span id="live-clock">Bandung, ID • --:-- WIB</span>
+                <button id="open-palette-btn"
+                    class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 hover:border-sky-500/50 hover:text-sky-400 transition cursor-pointer">
+                    ⌘K Menu
+                </button>
+                <button id="replay-intro"
+                    class="text-sky-400 hover:text-sky-300 hover:underline cursor-pointer">[Lock]</button>
+                <a href="https://github.com/Marwann-styd" target="_blank"
+                    class="hover:text-sky-400 transition-colors">GitHub ↗</a>
+                <a href="https://www.tiktok.com/@know.mrwn" target="_blank"
+                    class="hover:text-sky-400 transition-colors">TikTok ↗</a>
+            </div>
+        </header>
+
+        <!-- BENTO GRID -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+
+            <!-- 1. HERO / PROFILE + FOTO CARD (7 Cols) -->
+            <section class="reveal-item bento-card md:col-span-7 p-7 flex flex-col justify-between"
+                style="--delay: 160ms;">
+                <div class="card-content flex flex-col sm:flex-row items-start sm:items-center gap-6">
+
+                    <!-- Foto Profil -->
+                    <div class="photo-ring-animated shrink-0">
+                        <div
+                            class="w-28 h-32 sm:w-32 sm:h-36 rounded-[1.05rem] overflow-hidden bg-zinc-900 relative group">
+                            <img src="foto-marwan.jpg" alt="Marwan Setyadi"
+                                onerror="this.style.display='none'; document.getElementById('photo-fallback').style.display='flex';"
+                                class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-110">
+                            <div class="photo-scanline"></div>
+                            <div id="photo-fallback" style="display: none;"
+                                class="w-full h-full flex-col items-center justify-center text-center p-2 bg-gradient-to-br from-zinc-800 to-zinc-950">
+                                <span class="text-2xl font-bold text-sky-400 font-mono">MS</span>
+                                <span class="text-[10px] text-zinc-400 font-mono mt-1 leading-tight">Taruh
+                                    foto:<br>foto-marwan.jpg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Intro Text -->
+                    <div class="space-y-2.5">
+                        <div
+                            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-800/90 border border-zinc-700/60 text-xs font-mono text-sky-400">
+                            <span>~/informatics-student</span>
+                        </div>
+                        <h1 id="scramble-name" data-value="Marwan Setyadi"
+                            class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight cursor-default">
+                            Marwan Setyadi
+                        </h1>
+                        <div class="text-xs sm:text-sm font-mono text-emerald-400 h-5">
+                            <span id="role-typewriter"></span><span class="animate-pulse">_</span>
+                        </div>
+                        <p class="text-zinc-400 text-sm leading-relaxed">
+                            Mahasiswa Teknik Informatika yang fokus membangun sistem web operasional yang bersih, aman,
+                            dan terukur dengan <span class="text-zinc-200 font-medium">Laravel</span>, <span
+                                class="text-zinc-200 font-medium">Python</span>, serta arsitektur jaringan.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-content pt-6 mt-6 border-t border-zinc-800/80 flex flex-wrap items-center gap-3">
+                    <a href="#featured-project"
+                        class="magnetic-btn shimmer-btn px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-sky-400 hover:text-zinc-950 transition-all duration-300 shadow-lg shadow-white/5">
+                        Lihat Studi Kasus ↓
+                    </a>
+                    <button id="copy-email-btn" data-email="marwansetyadi21@gmail.com"
+                        class="magnetic-btn px-4 py-2.5 rounded-xl bg-zinc-800/90 text-zinc-200 border border-zinc-700/70 font-medium text-sm hover:border-sky-500/50 hover:text-white transition-all duration-300 cursor-pointer flex items-center gap-2">
+                        <span>Copy Email</span>
+                        <span class="text-xs text-sky-400">⧉</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. INTERACTIVE MINI TERMINAL (5 Cols) -->
+            <section class="reveal-item bento-card md:col-span-5 p-5 flex flex-col justify-between bg-zinc-950/90"
+                style="--delay: 280ms;">
+                <div class="card-content flex flex-col h-full">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-zinc-800/80">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                        </div>
+                        <span class="text-[11px] font-mono text-zinc-500">marwan@portfolio: ~</span>
+                    </div>
+                    <div id="terminal-output"
+                        class="font-mono text-xs text-zinc-300 space-y-1.5 h-44 overflow-y-auto pr-1">
+                        <div class="text-zinc-500">Ketik perintah atau klik shortcut di bawah:</div>
+                        <div><span class="text-emerald-400">$</span> <span class="text-sky-400">whoami</span></div>
+                        <div class="text-zinc-400 pl-2">Full-Stack Web Dev • Laravel & Python Enthusiast</div>
+                    </div>
+                    <div class="pt-3 mt-2 border-t border-zinc-800/80 flex items-center gap-2 font-mono text-xs">
+                        <span class="text-emerald-400">$</span>
+                        <input id="terminal-input" type="text"
+                            placeholder="ketik 'help', 'stack', 'kp', 'contact', 'clear'..."
+                            class="bg-transparent border-none outline-none text-zinc-200 w-full placeholder:text-zinc-600"
+                            autocomplete="off">
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mt-2.5">
+                        <button onclick="runCmd('stack')"
+                            class="px-2.5 py-0.5 text-[11px] font-mono rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-sky-400 hover:border-sky-500/40 transition cursor-pointer">stack</button>
+                        <button onclick="runCmd('kp')"
+                            class="px-2.5 py-0.5 text-[11px] font-mono rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-sky-400 hover:border-sky-500/40 transition cursor-pointer">kp</button>
+                        <button onclick="runCmd('contact')"
+                            class="px-2.5 py-0.5 text-[11px] font-mono rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-sky-400 hover:border-sky-500/40 transition cursor-pointer">contact</button>
+                        <button onclick="runCmd('clear')"
+                            class="px-2.5 py-0.5 text-[11px] font-mono rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-rose-400 hover:border-rose-500/40 transition cursor-pointer">clear</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. FEATURED PROJECT: INDOFOOD WMS (8 Cols) -->
+            <section id="featured-project"
+                class="reveal-item bento-card md:col-span-8 p-7 flex flex-col justify-between" style="--delay: 380ms;">
+                <div class="card-content space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                            class="px-2.5 py-1 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-mono font-medium">
+                            FEATURED CASE STUDY • KERJA PRAKTIK
+                        </span>
+                        <span class="text-xs font-mono text-zinc-500">2026 • Enterprise Logistics</span>
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">
+                            Finished Goods Warehouse Management System (WMS)
+                        </h2>
+                        <p class="text-xs font-mono text-zinc-400 mt-1">
+                            PT Indofood CBP Sukses Makmur Tbk — Divisi Noodle (Padalarang)
+                        </p>
+                    </div>
+
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Sistem monitoring inventaris barang jadi berbasis web untuk menggantikan pencatatan manual.
+                        Dilengkapi isolasi data antar-gudang (RBAC), validasi anti-mix SKU per level rak, pemantauan
+                        kapasitas pallet real-time, serta pelacakan <span class="text-zinc-200">Bad Stock</span>
+                        terintegrasi yang otomatis memblokir pengiriman barang rusak.
+                    </p>
+
+                    <!-- Architecture Highlights -->
+                    <div class="grid grid-cols-3 gap-3 pt-2">
+                        <div
+                            class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800/80 hover:border-sky-500/40 transition group">
+                            <div class="text-lg font-bold text-white font-mono group-hover:text-sky-400 transition">
+                                <span class="counter" data-target="4">0</span> Roles
+                            </div>
+                            <div class="text-[11px] text-zinc-400 mt-0.5">RBAC & Warehouse Isolation</div>
+                        </div>
+                        <div
+                            class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800/80 hover:border-sky-500/40 transition group">
+                            <div class="text-lg font-bold text-sky-400 font-mono">IN/OUT/MOVE</div>
+                            <div class="text-[11px] text-zinc-400 mt-0.5">Atomic DB Transactions</div>
+                        </div>
+                        <div
+                            class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800/80 hover:border-emerald-500/40 transition group">
+                            <div class="text-lg font-bold text-emerald-400 font-mono"><span class="counter"
+                                    data-target="100">0</span>% Live</div>
+                            <div class="text-[11px] text-zinc-400 mt-0.5">2D Rack Occupancy</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="card-content pt-5 mt-5 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-1.5 text-xs font-mono text-zinc-300">
+                        <span class="px-2.5 py-1 rounded-md bg-zinc-800/80">Laravel</span>
+                        <span class="px-2.5 py-1 rounded-md bg-zinc-800/80">PHP 8</span>
+                        <span class="px-2.5 py-1 rounded-md bg-zinc-800/80">SQLite / MySQL</span>
+                        <span class="px-2.5 py-1 rounded-md bg-zinc-800/80">Bootstrap 5</span>
+                    </div>
+                    <button onclick="openModal()"
+                        class="px-3.5 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-xs font-mono text-sky-400 hover:bg-sky-500/20 hover:text-sky-300 flex items-center gap-1.5 cursor-pointer transition">
+                        <span>Preview Arsitektur & Fitur</span>
+                        <span>↗</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. TECH STACK & SKILLS (4 Cols) -->
+            <section class="reveal-item bento-card md:col-span-4 p-6 flex flex-col justify-between"
+                style="--delay: 480ms;">
+                <div class="card-content space-y-4">
+                    <h3 class="text-sm font-mono uppercase tracking-wider text-zinc-400">Core Stack</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="text-xs text-zinc-500 font-mono mb-1.5">Backend & Web</div>
+                            <div class="flex flex-wrap gap-1.5 text-xs">
+                                <span class="skill-pill">PHP / Laravel</span>
+                                <span class="skill-pill">REST API</span>
+                                <span class="skill-pill">SQLite / SQL</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-zinc-500 font-mono mb-1.5">Programming & AI</div>
+                            <div class="flex flex-wrap gap-1.5 text-xs">
+                                <span class="skill-pill">Python</span>
+                                <span class="skill-pill">Image Processing</span>
+                                <span class="skill-pill">AI Workflow</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-zinc-500 font-mono mb-1.5">Infra & Networking</div>
+                            <div class="flex flex-wrap gap-1.5 text-xs">
+                                <span class="skill-pill">MikroTik RouterOS</span>
+                                <span class="skill-pill">OpenWrt</span>
+                                <span class="skill-pill">Linux / Cloud</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-content pt-4 mt-4 border-t border-zinc-800/80 text-xs text-zinc-500 font-mono">
+                    Tools: VS Code • Git • Draw.io
+                </div>
+            </section>
+
+            <!-- 5. INFINITE MARQUEE TECH TICKER (12 Cols) -->
+            <section class="reveal-item bento-card md:col-span-12 py-3.5 px-2 overflow-hidden" style="--delay: 540ms;">
+                <div class="card-content marquee-wrapper">
+                    <div class="marquee-track font-mono text-xs text-zinc-400">
+                        <span>⚡ LARAVEL 11</span>
+                        <span class="text-sky-500">•</span>
+                        <span>🐍 PYTHON & NUMPY</span>
+                        <span class="text-emerald-500">•</span>
+                        <span>🗄️ SQLITE & MYSQL</span>
+                        <span class="text-sky-500">•</span>
+                        <span>🌐 MIKROTIK ROUTEROS</span>
+                        <span class="text-emerald-500">•</span>
+                        <span>📡 OPENWRT NETWORKING</span>
+                        <span class="text-sky-500">•</span>
+                        <span>☁️ UBUNTU CLOUD SERVER</span>
+                        <span class="text-emerald-500">•</span>
+                        <span>🤖 GENERATIVE AI WORKFLOW</span>
+                        <span class="text-sky-500">•</span>
+                        <!-- Duplikat mulus -->
+                        <span>⚡ LARAVEL 11</span>
+                        <span class="text-sky-500">•</span>
+                        <span>🐍 PYTHON & NUMPY</span>
+                        <span class="text-emerald-500">•</span>
+                        <span>🗄️ SQLITE & MYSQL</span>
+                        <span class="text-sky-500">•</span>
+                        <span>🌐 MIKROTIK ROUTEROS</span>
+                        <span class="text-emerald-500">•</span>
+                        <span>📡 OPENWRT NETWORKING</span>
+                        <span class="text-sky-500">•</span>
+                        <span>☁️ UBUNTU CLOUD SERVER</span>
+                        <span class="text-emerald-500">•</span>
+                        <span>🤖 GENERATIVE AI WORKFLOW</span>
+                        <span class="text-sky-500">•</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. SECONDARY PROJECT 1 (6 Cols) -->
+            <section class="reveal-item bento-card md:col-span-6 p-6 flex flex-col justify-between"
+                style="--delay: 620ms;">
+                <div class="card-content space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono text-amber-400">PYTHON • DESKTOP GUI</span>
+                        <span class="text-xs font-mono text-zinc-500">Computer Vision</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white">Digital Image Analyzer & Bit-Depth Inspector</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Aplikasi desktop Python untuk memuat, memproses efek citra, serta menganalisis kedalaman bit dan
+                        ukuran file lintas format (JPEG, PNG, BMP, TIFF, WebP, NPY, dan RAW).
+                    </p>
+                </div>
+                <div class="card-content pt-4 mt-4 flex gap-2 text-xs font-mono text-zinc-400">
+                    <span>#Python</span>
+                    <span>#NumPy</span>
+                    <span>#GUI</span>
+                </div>
+            </section>
+
+            <!-- 7. SECONDARY PROJECT 2 (6 Cols) -->
+            <section class="reveal-item bento-card md:col-span-6 p-6 flex flex-col justify-between"
+                style="--delay: 700ms;">
+                <div class="card-content space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono text-emerald-400">NETWORKING & CLOUD</span>
+                        <span class="text-xs font-mono text-zinc-500">Infrastructure</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white">Virtualized MikroTik Lab & Private Cloud Setup</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Konfigurasi routing, manajemen bandwidth, dan isolasi jaringan virtual menggunakan MikroTik
+                        RouterOS, OpenWrt, serta deployment layanan private cloud berbasis Ubuntu.
+                    </p>
+                </div>
+                <div class="card-content pt-4 mt-4 flex gap-2 text-xs font-mono text-zinc-400">
+                    <span>#MikroTik</span>
+                    <span>#OpenWrt</span>
+                    <span>#UbuntuServer</span>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Footer -->
+        <footer class="reveal-item pt-4 pb-6 text-center text-xs font-mono text-zinc-600" style="--delay: 780ms;">
+            Built with clean code • Marwan Setyadi © 2026 • Press <kbd
+                class="px-1.5 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-zinc-400">Ctrl+K</kbd> for Quick
+            Menu
+        </footer>
+
+    </main>
+
+    <!-- ==========================================
+         COMMAND PALETTE (CTRL+K / CMD+K)
+    =========================================== -->
+    <div id="cmd-palette" class="modal-backdrop">
+        <div class="modal-card !p-0 overflow-hidden">
+            <div class="p-3.5 border-b border-zinc-800 flex items-center gap-2.5">
+                <span class="text-sky-400 font-mono text-sm">⌘</span>
+                <input id="palette-search" type="text"
+                    placeholder="Cari aksi cepat (misal: github, tiktok, wms, email, lock)..."
+                    class="bg-transparent border-none outline-none text-sm text-white w-full font-mono placeholder:text-zinc-600">
+                <button onclick="closePalette()"
+                    class="text-xs font-mono text-zinc-500 hover:text-white px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 cursor-pointer">ESC</button>
+            </div>
+            <div id="palette-list" class="p-2 max-h-64 overflow-y-auto space-y-1 font-mono text-xs">
+                <button data-action="wms"
+                    class="palette-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-zinc-800/90 text-zinc-200 flex items-center justify-between cursor-pointer">
+                    <span>📦 Lihat Detail Arsitektur WMS Indofood</span>
+                    <span class="text-zinc-500">Case Study</span>
+                </button>
+                <button data-action="email"
+                    class="palette-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-zinc-800/90 text-zinc-200 flex items-center justify-between cursor-pointer">
+                    <span>✉️ Copy Alamat Email Marwan</span>
+                    <span class="text-zinc-500">Clipboard</span>
+                </button>
+                <button data-action="github"
+                    class="palette-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-zinc-800/90 text-zinc-200 flex items-center justify-between cursor-pointer">
+                    <span>🐙 Buka Profil GitHub</span>
+                    <span class="text-zinc-500">External ↗</span>
+                </button>
+                <button data-action="tiktok"
+                    class="palette-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-zinc-800/90 text-zinc-200 flex items-center justify-between cursor-pointer">
+                    <span>🎵 Buka Profil TikTok</span>
+                    <span class="text-zinc-500">External ↗</span>
+                </button>
+                <button data-action="lock"
+                    class="palette-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-zinc-800/90 text-zinc-200 flex items-center justify-between cursor-pointer">
+                    <span>🔒 Kunci Layar (Biometric Gateway)</span>
+                    <span class="text-zinc-500">Security</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL DETAIL STUDI KASUS WMS (INTERACTIVE TABS)
+    =========================================== -->
+    <div id="wms-modal" class="modal-backdrop">
+        <div class="modal-card !max-w-xl">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-zinc-800">
+                <span class="text-xs font-mono text-sky-400">ARCHITECTURE OVERVIEW // WAREHOUSE-FG</span>
+                <button onclick="closeModal()"
+                    class="text-zinc-400 hover:text-white font-mono text-sm px-2 py-0.5 rounded bg-zinc-800 cursor-pointer">✕</button>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-1">Finished Goods WMS — PT Indofood (Padalarang)</h3>
+            <p class="text-xs font-mono text-zinc-400 mb-4">
+                Enterprise Inventory & 2D Rack Monitoring System
+            </p>
+
+            <!-- Interactive Tabs -->
+            <div class="flex gap-2 mb-4 border-b border-zinc-800 pb-2 font-mono text-xs">
+                <button onclick="switchModalTab('arch')" id="tab-btn-arch"
+                    class="modal-tab-btn is-active px-3 py-1.5 rounded-lg cursor-pointer">Arsitektur & Keamanan</button>
+                <button onclick="switchModalTab('flow')" id="tab-btn-flow"
+                    class="modal-tab-btn px-3 py-1.5 rounded-lg cursor-pointer">Alur Transaksi & Bad Stock</button>
+            </div>
+
+            <div id="tab-content-arch" class="space-y-2.5 text-xs sm:text-sm text-zinc-300 font-mono mb-5">
+                <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800">
+                    <div class="text-sky-400 font-semibold mb-0.5">✔ RBAC 4 Level & Warehouse Isolation</div>
+                    <div class="text-zinc-400 text-xs">Super Admin, Admin Gudang (proteksi IDOR per gudang), Operator,
+                        dan Viewer.</div>
+                </div>
+                <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800">
+                    <div class="text-emerald-400 font-semibold mb-0.5">✔ Anti-Mix SKU Slot Validation</div>
+                    <div class="text-zinc-400 text-xs">Mencegah tercampurnya dua jenis produk berbeda di satu level rak
+                        yang sama.</div>
+                </div>
+                <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800">
+                    <div class="text-amber-400 font-semibold mb-0.5">✔ Live 2D Rack Occupancy Map</div>
+                    <div class="text-zinc-400 text-xs">Visualisasi kapasitas palet terpakai vs sisa slot secara
+                        real-time.</div>
+                </div>
+            </div>
+
+            <div id="tab-content-flow" class="hidden space-y-2.5 text-xs sm:text-sm text-zinc-300 font-mono mb-5">
+                <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800">
+                    <div class="text-sky-400 font-semibold mb-0.5">⚡ Atomic DB Transaction & Row Locking</div>
+                    <div class="text-zinc-400 text-xs">Mutasi IN, OUT, dan MOVE dieksekusi dengan lockForUpdate() untuk
+                        mencegah race condition.</div>
+                </div>
+                <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800">
+                    <div class="text-rose-400 font-semibold mb-0.5">🛡️ Bad Stock Auto-Blocking Guard</div>
+                    <div class="text-zinc-400 text-xs">Palet yang memiliki catatan kerusakan (Bad Stock) otomatis
+                        dikunci agar tidak ikut terkirim saat transaksi OUT/MOVE.</div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="closeModal()"
+                    class="px-4 py-2 rounded-xl bg-white text-zinc-950 font-semibold text-xs hover:bg-sky-400 transition cursor-pointer">Tutup
+                    Detail</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
